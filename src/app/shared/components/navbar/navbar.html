@@ -1,0 +1,25 @@
+<nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm" style="background: #71639e;">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-white fs-4" style="letter-spacing: 0.5px;">Odoo ERP Lite</a>
+
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <div class="navbar-nav d-flex flex-row gap-1" *ngIf="isLoggedIn()">
+                @for (nav of navItems(); track nav.path) {
+                <app-erp-nav-link [item]="nav"></app-erp-nav-link>
+                }
+            </div>>
+
+            <div class="d-flex align-items-center gap-3 border-start ps-3 border-secondary">
+                <span class="text-light small d-none d-sm-inline" *ngIf="isLoggedIn()">
+                    <i class="bi bi-person-circle me-1"></i> {{ currentUser()?.name }}
+                </span>
+                <button class="btn btn-sm btn-outline-light font-weight-bold" *ngIf="isLoggedIn()" (click)="onLogout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+                <button class="btn btn-sm btn-light fw-bold" *ngIf="!isLoggedIn()" routerLink="/auth/login">
+                    Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>

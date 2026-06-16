@@ -1,0 +1,65 @@
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card p-4 shadow-sm border" style="width: 100%; max-width: 480px;">
+        <h2 class="text-center mb-4 text-primary fw-bold">Create Account</h2>
+
+        <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Full Name</label>
+                <input type="text" formControlName="name" class="form-control" placeholder="John Doe"
+                    [ngClass]="{'is-invalid': signupForm.get('name')?.touched && signupForm.get('name')?.invalid}" />
+                <div class="invalid-feedback">Name must be at least 3 characters long.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Email Address</label>
+                <input type="email" formControlName="email" class="form-control" placeholder="name@company.com"
+                    [ngClass]="{'is-invalid': signupForm.get('email')?.touched && signupForm.get('email')?.invalid}" />
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Password</label>
+                <div class="input-group">
+                    <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="form-control"
+                        placeholder="••••••••" />
+                    <button type="button" class="btn btn-outline-secondary" (click)="togglePasswordVisibility()">
+                        <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                </div>
+
+                <div *ngIf="signupForm.get('password')?.value" class="mt-2">
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" [ngClass]="passwordStrength().class"
+                            [style.width]="passwordStrength().width"></div>
+                    </div>
+                    <small class="text-muted d-block mt-1">Strength: <strong>{{ passwordStrength().text
+                            }}</strong></small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Confirm Password</label>
+                <div class="input-group">
+                    <input [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="confirmPassword"
+                        class="form-control" placeholder="••••••••"
+                        [ngClass]="{'is-invalid': signupForm.touched && signupForm.errors?.['passwordMismatch']}" />
+                    <button type="button" class="btn btn-outline-secondary" (click)="toggleConfirmPasswordVisibility()">
+                        <i class="bi" [ngClass]="showConfirmPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                </div>
+                <div *ngIf="signupForm.touched && signupForm.errors?.['passwordMismatch']"
+                    class="text-danger small mt-1">
+                    Passwords do not match.
+                </div>
+            </div>
+
+            <div *ngIf="errorMessage()" class="alert alert-danger py-2 text-center">{{ errorMessage() }}</div>
+
+            <button type="submit" class="btn btn-primary w-100 fw-bold mt-2" [disabled]="signupForm.invalid">Sign
+                Up</button>
+        </form>
+
+        <p class="text-center mt-3 mb-0">Already have an account? <a routerLink="/auth/login"
+                class="text-primary fw-semibold text-decoration-none">Login here</a></p>
+    </div>
+</div>

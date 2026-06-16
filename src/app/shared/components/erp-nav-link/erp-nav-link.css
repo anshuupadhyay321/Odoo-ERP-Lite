@@ -1,0 +1,9 @@
+.nav-link {
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+}
+
+.nav-link.active {
+    box-shadow: inset 0 -2px 0 #714B67;
+    /* Classic Odoo accent bottom border simulation indicator line */
+}

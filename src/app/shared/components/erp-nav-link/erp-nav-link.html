@@ -1,0 +1,5 @@
+<a class="nav-link px-3 rounded text-white-50 transition-all d-flex align-items-center gap-1" [routerLink]="item().path"
+    routerLinkActive="active bg-secondary text-white fw-bold">
+    <i class="bi" [ngClass]="item().iconClass"></i>
+    <span>{{ item().label }}</span>
+</a>

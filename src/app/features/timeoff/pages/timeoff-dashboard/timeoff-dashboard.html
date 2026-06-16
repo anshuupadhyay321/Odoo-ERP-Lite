@@ -1,0 +1,136 @@
+<div class="container mt-4">
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <button class="nav-link px-4 fw-bold" [ngClass]="{'active text-primary': activeTab() === 'dashboard'}"
+                (click)="switchTab('dashboard')">
+                <i class="bi bi-calendar-check me-2"></i>Leave Requests Dashboard
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link px-4 fw-bold" [ngClass]="{'active text-primary': activeTab() === 'apply'}"
+                (click)="switchTab('apply')">
+                <i class="bi bi-file-earmark-plus me-2"></i>Apply For Leave
+            </button>
+        </li>
+    </ul>
+
+    <div *ngIf="activeTab() === 'dashboard'">
+        <div class="mb-3 bg-white p-3 rounded border shadow-sm d-flex justify-content-between align-items-center">
+            <span class="text-muted small fw-bold">Operational Logs</span>
+            <span class="badge bg-warning text-dark px-3 py-2 fw-bold">Awaiting Review: {{ pendingCount() }}</span>
+        </div>
+
+        <app-erp-card>
+            <span class="card-header-title">Enterprise Leave Application Ledger</span>
+
+            <div *ngIf="requests().length === 0" class="text-center py-5">
+                <i class="bi bi-calendar-x text-muted display-4"></i>
+                <h5 class="mt-3 fw-bold text-secondary">No Leave Requests Registered</h5>
+                <p class="text-muted small">Switch over to the "Apply For Leave" tab to log the first record entry.</p>
+            </div>
+
+            <div class="table-responsive" *ngIf="requests().length > 0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Category</th>
+                            <th>Duration Period</th>
+                            <th>Total Days</th>
+                            <th>Reason Summary</th>
+                            <th>Workflow Status</th>
+                            <th class="text-end">Management Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let req of requests()">
+                            <td class="fw-bold">{{ req.employeeName }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ req.leaveType }}</span></td>
+                            <td class="small">{{ req.startDate }} to {{ req.endDate }}</td>
+                            <td class="fw-bold text-center" style="width: 80px;">{{ req.daysCount }}</td>
+                            <td class="text-muted small text-truncate" style="max-width: 200px;" [title]="req.reason">{{
+                                req.reason }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-2.5 py-1.5"
+                                    [ngClass]="{'bg-success-subtle text-success': req.status === 'Approved', 'bg-warning-subtle text-warning': req.status === 'Pending', 'bg-danger-subtle text-danger': req.status === 'Rejected'}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div *ngIf="req.status === 'Pending'" class="d-flex gap-1 justify-content-end">
+                                    <button class="btn btn-sm btn-success py-1 px-2"
+                                        title="Approve leave request allocation" (click)="approveRequest(req.id)">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger py-1 px-2"
+                                        title="Reject leave request allocation" (click)="rejectRequest(req.id)">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    </button>
+                                </div>
+                                <span *ngIf="req.status !== 'Pending'" class="text-muted small italic">Processed</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </app-erp-card>
+    </div>
+
+    <div *ngIf="activeTab() === 'apply'">
+        <app-erp-card>
+            <span class="card-header-title">New Leave Allocation Form Sheet</span>
+
+            <div *ngIf="employees().length === 0" class="alert alert-warning text-center m-2">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> You must add at least one employee in the
+                <strong>Employees Module</strong> before managing leave allocations.
+            </div>
+
+            <form [formGroup]="timeoffForm" (ngSubmit)="onSubmit()" *ngIf="employees().length > 0" class="p-2">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Select Employee Profile</label>
+                        <select formControlName="employeeId" class="form-select">
+                            <option value="">-- Choose Staff Target --</option>
+                            <option *ngFor="let emp of employees()" [value]="emp.id">{{ emp.name }} ({{ emp.role }})
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Leave Classification Category</label>
+                        <select formControlName="leaveType" class="form-select">
+                            <option value="Casual Leave">Casual Leave</option>
+                            <option value="Sick Leave">Sick Leave</option>
+                            <option value="Earned Leave">Earned Leave</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Start Inclusive Date</label>
+                        <input type="date" formControlName="startDate" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">End Inclusive Date</label>
+                        <input type="date" formControlName="endDate" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Reason Statement Justification</label>
+                    <textarea formControlName="reason" class="form-control" rows="3"
+                        placeholder="State operational reason details here..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end border-top pt-3">
+                    <button type="button" class="btn btn-light border px-4"
+                        (click)="switchTab('dashboard')">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold" [disabled]="timeoffForm.invalid">Submit
+                        to Management Router</button>
+                </div>
+            </form>
+        </app-erp-card>
+    </div>
+
+</div>

@@ -1,0 +1,17 @@
+<div class="modal fade show" [ngClass]="{'d-block': isOpen}" tabindex="-1" *ngIf="isOpen"
+    style="background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold">{{ title }}</h5>
+                <button type="button" class="btn-close btn-close-white" (click)="onClose()"></button>
+            </div>
+
+            <div class="modal-body">
+                <ng-content></ng-content>
+            </div>
+
+        </div>
+    </div>
+</div>
